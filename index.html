@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG Trade Journal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap');
+
+:root {
+  --bg: #080b10;
+  --surface: #0f1318;
+  --surface2: #161c24;
+  --surface3: #1d2530;
+  --border: #1f2c3a;
+  --accent: #00d4aa;
+  --accent2: #ff6b35;
+  --red: #ff3d5a;
+  --yellow: #f5c842;
+  --text: #dde6f0;
+  --muted: #4a6070;
+  --dim: #253040;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* NAV */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-right: 32px;
+  text-transform: uppercase;
+}
+
+.nav-tab {
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* PAGES */
+.page { display: none; flex: 1; padding: 28px 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+.page.active { display: block; }
+
+/* CHECKLIST PAGE */
+.pair-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.field-group input, .field-group select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field-group input:focus, .field-group select:focus { border-color: var(--accent); }
+.field-group select option { background: var(--surface2); }
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.section-score {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--accent);
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.check-item:last-child { border-bottom: none; }
+.check-item:hover { opacity: 0.8; }
+
+.check-label { font-size: 12px; color: var(--text); flex: 1; }
+.check-pts {
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 14px;
+  letter-spacing: 0.5px;
+}
+
+.toggle {
+  width: 40px;
+  height: 22px;
+  background: var(--dim);
+  border-radius: 11px;
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle.on { background: var(--accent); }
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: left 0.2s;
+}
+
+.toggle.on::after { left: 21px; }
+
+.total-score-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.total-score-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.total-score-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.score-bar {
+  height: 6px;
+  background: var(--dim);
+  border-radius: 3px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.4s ease, background 0.3s;
+}
+
+.btn {
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  color: #000;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 12px 24px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn:hover { background: #00f0c0; transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-outline:hover { background: var(--surface2); color: var(--text); transform: none; }
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.outcome-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.outcome-btn {
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.outcome-btn:hover { border-color: var(--text); color: var(--text); }
+.outcome-btn.selected-win { border-color: var(--accent); color: var(--accent); background: rgba(0,212,170,0.08); }
+.outcome-btn.selected-loss { border-color: var(--red); color: var(--red); background: rgba(255,61,90,0.08); }
+.outcome-btn.selected-be { border-color: var(--yellow); color: var(--yellow); background: rgba(245,200,66,0.08); }
+
+/* HISTORY PAGE */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover { color: var(--text); }
+.filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,170,0.06); }
+
+.trade-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.trade-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.trade-pair {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.trade-date {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+}
+
+.trade-score-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.trade-outcome {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+.trade-delete {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.trade-delete:hover { color: var(--red); background: rgba(255,61,90,0.1); }
+
+/* DASHBOARD PAGE */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.stat-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.breakdown-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.breakdown-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.breakdown-label { font-size: 12px; }
+.breakdown-bar-wrap { flex: 1; margin: 0 16px; height: 4px; background: var(--dim); border-radius: 2px; overflow: hidden; }
+.breakdown-bar { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.5s ease; }
+.breakdown-val { font-size: 12px; color: var(--accent); min-width: 40px; text-align: right; }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  line-height: 2;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AG Journal</div>
+  <div class="nav-tab active" onclick="showPage('checklist')">✦ Checklist</div>
+  <div class="nav-tab" onclick="showPage('history')">History</div>
+  <div class="nav-tab" onclick="showPage('dashboard')">Dashboard</div>
+</nav>
+
+<!-- CHECKLIST PAGE -->
+<div class="page active" id="page-checklist">
+
+  <div class="pair-input-row">
+    <div class="field-group">
+      <label>Currency Pair</label>
+      <input type="text" id="pair" placeholder="e.g. GBPUSD" style="text-transform:uppercase">
+    </div>
+    <div class="field-group">
+      <label>Direction</label>
+      <select id="direction">
+        <option value="">Select...</option>
+        <option value="LONG">Long (Buy)</option>
+        <option value="SHORT">Short (Sell)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>Date</label>
+      <input type="date" id="tradeDate">
+    </div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">Weekly</div>
+      <div class="section-score" id="score-weekly">0%</div>
+    </div>
+    <div id="checks-weekly"></div>
+  </div>
+
+  <!-- DAILY -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">Daily</div>
+      <div class="section-score" id="score-daily">0%</div>
+    </div>
+    <div id="checks-daily"></div>
+  </div>
+
+  <!-- 4H -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">4H</div>
+      <div class="section-score" id="score-4h">0%</div>
+    </div>
+    <div id="checks-4h"></div>
+  </div>
+
+  <!-- 2H/1H/30M -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">2H · 1H · 30M</div>
+      <div class="section-score" id="score-lower">0%</div>
+    </div>
+    <div id="checks-lower"></div>
+  </div>
+
+  <!-- ENTRY SIGNAL -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">Entry Signal</div>
+      <div class="section-score" id="score-entry">0%</div>
+    </div>
+    <div id="checks-entry"></div>
+  </div>
+
+  <!-- SL/TP -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">Stop Loss &amp; Take Profit</div>
+    </div>
+    <div class="check-item" onclick="toggleSLTP('sl')">
+      <span class="check-label">Stop Loss Set</span>
+      <span class="check-pts"></span>
+      <div class="toggle" id="toggle-sl"></div>
+    </div>
+    <div class="check-item" onclick="toggleSLTP('tp')">
+      <span class="check-label">Take Profit Set</span>
+      <span class="check-pts"></span>
+      <div class="toggle" id="toggle-tp"></div>
+    </div>
+  </div>
+
+  <!-- TOTAL SCORE -->
+  <div class="total-score-bar">
+    <div class="total-score-label">Total Confluence Score</div>
+    <div class="total-score-value" id="total-score">0%</div>
+    <div class="score-bar"><div class="score-bar-fill" id="score-bar-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- OUTCOME -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title">Trade Outcome</div></div>
+    <div class="outcome-row">
+      <div class="outcome-btn" id="btn-win" onclick="selectOutcome('WIN')">Win</div>
+      <div class="outcome-btn" id="btn-loss" onclick="selectOutcome('LOSS')">Loss</div>
+      <div class="outcome-btn" id="btn-be" onclick="selectOutcome('BE')">Break Even</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveTrade()">Save Trade</button>
+      <button class="btn btn-outline" onclick="resetChecklist()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <div class="filter-row">
+    <div class="filter-btn active" onclick="filterHistory('ALL', this)">All</div>
+    <div class="filter-btn" onclick="filterHistory('WIN', this)">Wins</div>
+    <div class="filter-btn" onclick="filterHistory('LOSS', this)">Losses</div>
+    <div class="filter-btn" onclick="filterHistory('BE', this)">Break Even</div>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page" id="page-dashboard">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-value" id="stat-winrate" style="color:var(--accent)">0%</div>
+      <div class="stat-sub" id="stat-winrate-sub">0 wins / 0 trades</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Trades</div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-sub" id="stat-pending">0 pending</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Confluence</div>
+      <div class="stat-value" id="stat-avg-conf" style="color:var(--yellow)">0%</div>
+      <div class="stat-sub">score per trade</div>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="grid-template-columns:1fr 1fr; margin-bottom:20px">
+    <div class="stat-card">
+      <div class="stat-label">Wins</div>
+      <div class="stat-value" id="stat-wins" style="color:var(--accent)">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Losses</div>
+      <div class="stat-value" id="stat-losses" style="color:var(--red)">0</div>
+    </div>
+  </div>
+
+  <div class="breakdown-card">
+    <div class="breakdown-title">Confluence by Timeframe</div>
+    <div id="breakdown-rows"></div>
+  </div>
+
+  <div class="breakdown-card">
+    <div class="breakdown-title">Recent Trades</div>
+    <div id="recent-trades-dash"></div>
+  </div>
+</div>
+
+<script>
+// ── CHECKLIST DEFINITIONS ──────────────────────────────────────────
+const CHECKS = {
+  weekly: [
+    { id: 'w_trend',     label: 'Trend (2 TF in sync)',              pts: 10 },
+    { id: 'w_aoi',       label: 'At AOI / Rejected AOI',             pts: 10 },
+    { id: 'w_ema',       label: 'Touching / Rejecting EMA',          pts: 5  },
+    { id: 'w_psych',     label: 'Round Psychological Level',         pts: 5  },
+    { id: 'w_struct',    label: 'Rejection from Previous Structure', pts: 10 },
+    { id: 'w_candle',    label: 'Candlestick Rejection from AOI',    pts: 10 },
+    { id: 'w_pattern',   label: 'Break & Retest / H&S Pattern',      pts: 10 },
+  ],
+  daily: [
+    { id: 'd_trend',     label: 'Trend (2 TF in sync)',              pts: 10 },
+    { id: 'd_aoi',       label: 'At AOI / Rejected AOI',             pts: 10 },
+    { id: 'd_ema',       label: 'Touching / Rejecting EMA',          pts: 5  },
+    { id: 'd_psych',     label: 'Round Psychological Level',         pts: 5  },
+    { id: 'd_struct',    label: 'Rejection from Previous Structure', pts: 10 },
+    { id: 'd_candle',    label: 'Candlestick Rejection from AOI',    pts: 10 },
+    { id: 'd_pattern',   label: 'Break & Retest / H&S Pattern',      pts: 10 },
+  ],
+  '4h': [
+    { id: 'f_trend',     label: 'Trend',                             pts: 5  },
+    { id: 'f_aoi',       label: 'At AOI / Rejected',                 pts: 5  },
+    { id: 'f_ema',       label: 'Touching EMA',                      pts: 5  },
+    { id: 'f_psych',     label: 'Round Psychological Level',         pts: 5  },
+    { id: 'f_struct',    label: 'Rejection from Previous Structure', pts: 10 },
+    { id: 'f_candle',    label: 'Candlestick Rejection from AOI',    pts: 5  },
+    { id: 'f_pattern',   label: 'Break & Retest / H&S Pattern',      pts: 10 },
+  ],
+  lower: [
+    { id: 'l_trend',     label: 'Trend',                             pts: 5  },
+    { id: 'l_ema',       label: 'Touching EMA',                      pts: 5  },
+    { id: 'l_pattern',   label: 'Break & Retest / H&S Pattern',      pts: 5  },
+  ],
+  entry: [
+    { id: 'e_sos',       label: 'SOS (Shift of Structure)',          pts: 10 },
+    { id: 'e_engulf',    label: 'Engulfing Candlestick (30m/1H/2H/4H)', pts: 10 },
+  ],
+};
+
+const state = {};
+let selectedOutcome = '';
+let slSet = false, tpSet = false;
+
+// ── BUILD CHECKLIST UI ─────────────────────────────────────────────
+function buildSection(key) {
+  const container = document.getElementById(`checks-${key}`);
+  container.innerHTML = '';
+  CHECKS[key].forEach(item => {
+    state[item.id] = false;
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.onclick = () => toggleCheck(item.id, key);
+    div.innerHTML = `
+      <span class="check-label">${item.label}</span>
+      <span class="check-pts">+${item.pts}%</span>
+      <div class="toggle" id="toggle-${item.id}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+Object.keys(CHECKS).forEach(k => buildSection(k));
+
+// Set today's date
+document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0];
+
+// ── TOGGLE LOGIC ───────────────────────────────────────────────────
+function toggleCheck(id, section) {
+  state[id] = !state[id];
+  document.getElementById(`toggle-${id}`).className = 'toggle' + (state[id] ? ' on' : '');
+  updateScores();
+}
+
+function toggleSLTP(type) {
+  if (type === 'sl') slSet = !slSet;
+  else tpSet = !tpSet;
+  document.getElementById(`toggle-${type}`).className = 'toggle' + ((type==='sl'?slSet:tpSet) ? ' on' : '');
+}
+
+function selectOutcome(val) {
+  selectedOutcome = val;
+  ['WIN','LOSS','BE'].forEach(v => {
+    const btn = document.getElementById(`btn-${v.toLowerCase()}`);
+    btn.className = 'outcome-btn' + (val === v ? ` selected-${v.toLowerCase()}` : '');
+  });
+}
+
+function updateScores() {
+  let total = 0;
+  Object.keys(CHECKS).forEach(key => {
+    let sec = 0;
+    CHECKS[key].forEach(item => { if (state[item.id]) sec += item.pts; });
+    const maxSec = CHECKS[key].reduce((s,i) => s+i.pts, 0);
+    const pct = Math.round((sec / maxSec) * 100);
+    document.getElementById(`score-${key}`).textContent = pct + '%';
+    total += sec;
+  });
+  const maxTotal = Object.values(CHECKS).flat().reduce((s,i) => s+i.pts, 0);
+  const totalPct = Math.round((total / maxTotal) * 100);
+  const scoreEl = document.getElementById('total-score');
+  scoreEl.textContent = totalPct + '%';
+  scoreEl.style.color = totalPct >= 60 ? 'var(--accent)' : totalPct >= 40 ? 'var(--yellow)' : 'var(--red)';
+  const fill = document.getElementById('score-bar-fill');
+  fill.style.width = totalPct + '%';
+  fill.style.background = totalPct >= 60 ? 'var(--accent)' : totalPct >= 40 ? 'var(--yellow)' : 'var(--red)';
+}
+
+// ── SAVE / RESET ───────────────────────────────────────────────────
+function saveTrade() {
+  const pair = document.getElementById('pair').value.trim().toUpperCase();
+  const direction = document.getElementById('direction').value;
+  const date = document.getElementById('tradeDate').value;
+  if (!pair || !direction || !date) { alert('Please fill in pair, direction, and date.'); return; }
+  if (!selectedOutcome) { alert('Please select a trade outcome.'); return; }
+
+  const checks = {};
+  Object.keys(state).forEach(k => checks[k] = state[k]);
+  const maxTotal = Object.values(CHECKS).flat().reduce((s,i) => s+i.pts, 0);
+  const earned = Object.keys(CHECKS).flat ? 
+    Object.values(CHECKS).flat().reduce((s,item) => s + (state[item.id] ? item.pts : 0), 0) : 0;
+  const score = Math.round((earned / maxTotal) * 100);
+
+  const sectionScores = {};
+  Object.keys(CHECKS).forEach(key => {
+    const sec = CHECKS[key].reduce((s,item) => s + (state[item.id] ? item.pts : 0), 0);
+    const max = CHECKS[key].reduce((s,i) => s+i.pts, 0);
+    sectionScores[key] = Math.round((sec/max)*100);
+  });
+
+  const trade = {
+    id: Date.now(),
+    pair, direction, date,
+    outcome: selectedOutcome,
+    score,
+    sectionScores,
+    checks,
+    slSet, tpSet
+  };
+
+  const trades = getTrades();
+  trades.unshift(trade);
+  localStorage.setItem('ag_trades', JSON.stringify(trades));
+  alert(`Trade saved! Score: ${score}%`);
+  resetChecklist();
+}
+
+function resetChecklist() {
+  Object.keys(state).forEach(k => {
+    state[k] = false;
+    const t = document.getElementById(`toggle-${k}`);
+    if (t) t.className = 'toggle';
+  });
+  slSet = false; tpSet = false;
+  document.getElementById('toggle-sl').className = 'toggle';
+  document.getElementById('toggle-tp').className = 'toggle';
+  selectedOutcome = '';
+  ['win','loss','be'].forEach(v => document.getElementById(`btn-${v}`).className = 'outcome-btn');
+  document.getElementById('pair').value = '';
+  document.getElementById('direction').value = '';
+  document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0];
+  updateScores();
+}
+
+// ── STORAGE ────────────────────────────────────────────────────────
+function getTrades() {
+  try { return JSON.parse(localStorage.getItem('ag_trades')) || []; } catch { return []; }
+}
+
+// ── HISTORY PAGE ───────────────────────────────────────────────────
+let currentFilter = 'ALL';
+
+function filterHistory(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderHistory();
+}
+
+function renderHistory() {
+  const trades = getTrades();
+  const filtered = currentFilter === 'ALL' ? trades : trades.filter(t => t.outcome === currentFilter);
+  const list = document.getElementById('history-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">No trades yet.<br>Start adding trades from the Checklist page.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(t => {
+    const color = t.outcome === 'WIN' ? 'var(--accent)' : t.outcome === 'LOSS' ? 'var(--red)' : 'var(--yellow)';
+    const scoreColor = t.score >= 60 ? 'var(--accent)' : t.score >= 40 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="trade-card">
+      <div class="trade-dot" style="background:${color}"></div>
+      <div>
+        <div class="trade-pair">${t.pair} <span style="font-size:12px;color:var(--muted)">${t.direction}</span></div>
+        <div class="trade-date">${t.date}</div>
+      </div>
+      <div class="trade-score-badge" style="background:rgba(0,0,0,0.3);color:${scoreColor};border:1px solid ${scoreColor}22">${t.score}%</div>
+      <div class="trade-outcome" style="color:${color}">${t.outcome}</div>
+      <button class="trade-delete" onclick="deleteTrade(${t.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteTrade(id) {
+  if (!confirm('Delete this trade?')) return;
+  const trades = getTrades().filter(t => t.id !== id);
+  localStorage.setItem('ag_trades', JSON.stringify(trades));
+  renderHistory();
+  renderDashboard();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard() {
+  const trades = getTrades();
+  const completed = trades.filter(t => t.outcome !== '');
+  const wins = trades.filter(t => t.outcome === 'WIN').length;
+  const losses = trades.filter(t => t.outcome === 'LOSS').length;
+  const winRate = completed.length ? Math.round((wins / completed.length) * 100) : 0;
+  const avgConf = trades.length ? Math.round(trades.reduce((s,t) => s + t.score, 0) / trades.length) : 0;
+
+  document.getElementById('stat-winrate').textContent = winRate + '%';
+  document.getElementById('stat-winrate-sub').textContent = `${wins} wins / ${completed.length} trades`;
+  document.getElementById('stat-total').textContent = trades.length;
+  document.getElementById('stat-wins').textContent = wins;
+  document.getElementById('stat-losses').textContent = losses;
+  document.getElementById('stat-avg-conf').textContent = avgConf + '%';
+
+  // Section breakdown
+  const keys = ['weekly','daily','4h','lower','entry'];
+  const labels = ['Weekly','Daily','4H','2H/1H/30m','Entry Signal'];
+  const breakdownEl = document.getElementById('breakdown-rows');
+  if (!trades.length) {
+    breakdownEl.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No trade data yet</div>';
+  } else {
+    breakdownEl.innerHTML = keys.map((key, i) => {
+      const avg = Math.round(trades.reduce((s,t) => s + (t.sectionScores?.[key] || 0), 0) / trades.length);
+      return `<div class="breakdown-row">
+        <span class="breakdown-label">${labels[i]}</span>
+        <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${avg}%"></div></div>
+        <span class="breakdown-val">${avg}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Recent trades
+  const recentEl = document.getElementById('recent-trades-dash');
+  const recent = trades.slice(0, 5);
+  if (!recent.length) {
+    recentEl.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No trades yet</div>';
+  } else {
+    recentEl.innerHTML = recent.map(t => {
+      const color = t.outcome === 'WIN' ? 'var(--accent)' : t.outcome === 'LOSS' ? 'var(--red)' : 'var(--yellow)';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700">${t.pair}</span>
+        <span style="font-size:11px;color:var(--muted)">${t.date}</span>
+        <span style="font-size:12px;color:var(--muted)">${t.score}%</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:${color}">${t.outcome}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ── PAGE NAVIGATION ────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name) || 
+        (name === 'checklist' && t.textContent.includes('✦'))) {
+      t.classList.add('active');
+    }
+  });
+  if (name === 'history') renderHistory();
+  if (name === 'dashboard') renderDashboard();
+}
+
+// Init
+updateScores();
+</script>
+</body>
+</html>
